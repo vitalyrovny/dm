@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Супермодератор: тест меню</title>
+<meta name="claude:search" content="Тестовый прототип кабинета модератора маркетплейса с рабочей боковой навигацией: верхняя панель, рейл иконок и подменю с раскрывающимися группами. Содержимое разделов показано скриншотами.">
+<style>
+@font-face{font-family:"Circe";src:url("fonts/circe-400.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Circe";src:url("fonts/circe-700.otf") format("opentype");font-weight:700;font-display:swap}
+/*
+VOICE: shipped product, calm admin UI
+IDEA: the real marketplace back-office shell
+PICTURE: the working menu itself + screen image
+COLOUR and TYPE: UI-kit tokens (#F2F6FA panels, #0073E6 accent, #172029 text, #6C859F muted); Circe
+LAYOUT: top bar 48, rail 80, submenu 280, content
+*/
+:root{--panel:#F2F6FA;--line:#E1EAF4;--ink:#172029;--mute:#6C859F;--soft:#A1B9D3;--blue:#0073E6;--red:#F72A16;--h8:rgba(108,133,159,.08);--h12:rgba(108,133,159,.12);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 15px/20px Circe,"Circe Rounded",Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px;border-radius:4px}
+svg{display:block;flex:none}
+
+/* Top Menu / Panel */
+.top{height:48px;background:var(--panel);display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px}
+.top .logo{width:332.57px;height:32px;display:block}
+.top .grow{flex:1}
+.priv{display:flex;align-items:center;gap:8px;padding:8px;border-radius:4px;font-size:14px;line-height:16px;color:var(--mute)}
+.priv:hover{background:var(--h8)}
+.priv svg{width:12px;height:12px}
+.ctrl{display:flex;gap:4px}
+.ib{position:relative;width:32px;height:32px;padding:8px;border-radius:4px;color:var(--mute)}
+.ib:hover{background:var(--h8)}
+.ib svg{width:16px;height:16px}
+.badge{position:absolute;top:-2px;right:-2px;height:16px;min-width:16px;padding:2px;border-radius:100px;background:var(--red);color:#fff;font:700 12px/12px Circe,Arial,sans-serif;text-align:center}
+
+.shell{display:flex;height:calc(100% - 48px)}
+
+/* Side Menu / Panel (rail) */
+.rail{width:80px;flex:none;background:var(--panel);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.rb{width:80px;padding:0 4px;color:var(--mute)}
+.rb .box{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 2px;border-radius:4px;font-weight:700;font-size:12px;line-height:12px;text-align:center;overflow-wrap:anywhere}
+.rb svg{width:20px;height:20px}
+.rb:hover .box{background:var(--h12)}
+.rb.on{color:var(--blue)}
+.rb.on .box{background:var(--h12)}
+.rail .sp{flex:1}
+
+/* Side Submenu */
+.sub{width:280px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;overflow-x:hidden;padding-bottom:16px}
+.shell.collapsed .sub{display:none}
+.sub h2{margin:0;padding:14px 8px 12px 20px;font-weight:700;font-size:24px;line-height:32px;color:var(--ink)}
+.cap{padding:16px 20px 4px;font-weight:700;font-size:11px;line-height:16px;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
+.it{display:block;width:100%;padding:0 12px}
+.it .in{display:flex;align-items:flex-start;gap:4px;padding:8px;border-radius:4px;font-size:15px;line-height:20px;color:var(--ink)}
+.it:hover .in{background:var(--h8)}
+.it.on .in{background:var(--h8);font-weight:700;color:var(--blue)}
+.it .ch{width:10px;height:10px;margin-top:7px;color:var(--soft)}
+.si{display:block;width:100%;padding:0 12px 0 24px}
+.si .in{display:flex;gap:8px;padding:8px;border-radius:4px;font-size:15px;line-height:20px;color:var(--ink)}
+.si .in span:first-child{flex:1}
+.si .n{color:var(--mute);text-align:right}
+.si:hover .in{background:var(--h8)}
+.si.on .in{background:var(--h12);font-weight:700;color:var(--blue)}
+.si.on .n{color:var(--blue);font-weight:400}
+.kids[hidden]{display:none}
+.dv{padding:12px 12px 11px 20px}
+.dv::after{content:"";display:block;height:1px;background:var(--line)}
+
+/* Content */
+.view{flex:1;display:flex;background:var(--panel);overflow:hidden}
+.card{flex:1;overflow:auto;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:8px 0 0 0}
+.view img{display:block;width:1162px;max-width:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="logo.svg" alt="Детский мир маркетплейс">
+  <div class="grow"></div>
+  <button class="priv" type="button">Конфиденциальность<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 10.48 1.75 3.34a1 1 0 0 0-1.5 1.31l7 8a1 1 0 0 0 1.5 0l7-8a1 1 0 0 0-1.5-1.31L8 10.48Z"/></svg></button>
+  <div class="ctrl">
+    <button class="ib" type="button" aria-label="Уведомления, 512"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M5.80 2.98C6.50 1.31 8.40-.31 10.65.28c2.23.6 3.14 2.78 2.86 4.77l-.42 3.5c-.01.05-.03.07.03.2.06.13.13.24.22.39.06.1.14.22.23.38.4.69.88 1.72.52 3.07-.09.33-.33.58-.65.69 0 0-.42.19-1.64.21-1.01.02-2.5-.11-4.51-.65-2.01-.54-3.36-1.17-4.23-1.69-1.04-.62-1.32-1-1.32-1-.22-.25-.3-.6-.21-.92.36-1.35 1.29-2 1.98-2.4.16-.1.28-.16.39-.22.16-.09.27-.15.39-.23.11-.08.1-.1.12-.15l1.39-3.25ZM3.72 9.2c.1.07.22.15.37.24.69.41 1.87.97 3.72 1.47 1.85.5 3.15.6 3.96.58.16 0 .31-.01.43-.02-.03-.32-.17-.61-.36-.95-.04-.06-.08-.14-.14-.22-.12-.21-.28-.47-.38-.69-.16-.32-.33-.8-.21-1.35l.41-3.45.01-.03c.18-1.3-.42-2.3-1.39-2.56-.95-.26-2.03.42-2.5 1.54L6.27 6.96c-.17.54-.56.87-.85 1.07-.2.14-.47.28-.68.4-.09.05-.17.09-.23.13-.33.19-.6.38-.79.64Z"/><path d="M8.96 14.33a2 2 0 0 1-3.86-1.04l3.86 1.04Z"/></svg><span class="badge">512</span></button>
+    <button class="ib" type="button" aria-label="Помощь, 32"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M9 12.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/><path fill-rule="evenodd" d="M8.38 3.53c-.85-.18-1.82-.02-2.35.31a1 1 0 0 1-1.07-1.69c1.06-.66 2.58-.85 3.84-.57.64.13 1.3.41 1.82.89.54.5.88 1.19.88 2.03 0 .94-.24 1.67-.68 2.24-.42.54-.96.85-1.34 1.06l-.03.02c-.41.23-.61.34-.75.49-.09.1-.2.26-.2.69a1 1 0 0 1-2 0c0-.87.26-1.54.73-2.05.37-.4.85-.66 1.18-.84l.1-.06c.37-.21.58-.35.73-.53.12-.16.26-.43.26-1.02 0-.26-.09-.43-.24-.57-.18-.16-.47-.31-.88-.4Z"/></svg><span class="badge">32</span></button>
+  </div>
+</header>
+<div class="shell" id="shell">
+  <nav class="rail" id="rail" aria-label="Разделы"></nav>
+  <nav class="sub" id="sub" aria-label="Подразделы"></nav>
+  <main class="view"><div class="card" id="view"></div></main>
+</div>
+<script>
+{
+// UI-kit icons (Side Menu / Icons), stroke 1.8, currentColor
+const S='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const IC={
+ goods:`<path ${S} d="M1.25 2.5h17.5v5H1.25zM2.5 7.5v10h15v-10M8.75 11.25h2.5"/>`,
+ rouble:`<path ${S} d="M3.75 15h7.5M6.25 17.5v-6.25m0 0V2.5c3.75 0 8.75-.63 8.75 4.37s-5 4.38-8.75 4.38Zm0 0h-2.5"/>`,
+ shipping:`<path ${S} d="M10 1.25v17.5M3.75 1.25h12.5v12.5H3.75zM1.25 13.75h17.5v5H1.25z"/>`,
+ fbs:`<path ${S} d="M2.75 4.5H14L15.5 8l3.25 1.5v4H1.25M1.75 10.5h3M2.25 7.5h2.5"/><path ${S} d="M17 13.5v1a2 2 0 0 1-4 0v-1M7 13.5v1a2 2 0 0 1-4 0v-1"/>`,
+ rocket:`<path ${S} d="M11.42 5.04c2.08-2.07 5.31-1.77 5.31-1.77s.3 3.23-1.77 5.31l-2.83 2.83-1.06 4.6L4 8.93l4.6-1.06 2.82-2.83ZM6.12 11.05c-1.41 1.41-1.41 4.24-1.41 4.24s2.83 0 4.24-1.41"/>`,
+ percent:`<path ${S} d="M3.75 16.25 16.25 3.75M8 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm10 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>`,
+ user:`<path ${S} d="M14.5 5.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM2.5 19.25h15c1.25 0 1.25-1.25 1.25-1.25 0-3.75-5-5-8.75-5s-8.75 1.25-8.75 5c0 0 0 1.25 1.25 1.25Z"/>`,
+ warehouse:`<path ${S} d="M1.25 7.5v10h17.5v-10L10 2.5 1.25 7.5Z"/><path ${S} d="M6.25 17v-5.75h7.5V17"/>`,
+ users:`<path fill="currentColor" d="M7.5 8.75a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/><path fill="currentColor" fill-rule="evenodd" d="M5.22 2.94C5.63 1.4 7.22.48 8.77.89l8.21 2.2c1.55.42 2.46 2.01 2.05 3.56l-2.26 8.44c-.28 1.04-1.14 1.77-2.14 1.93-.14 1.47-1.38 2.63-2.88 2.63h-8.5A2.9 2.9 0 0 1 .34 16.75v-8.5a2.9 2.9 0 0 1 2.91-2.91h1.32l.65-2.4ZM3.25 7.15c-.61 0-1.1.49-1.1 1.1v8.5c0 .56.42 1.03.97 1.09.12-2.13 2.54-2.84 4.38-2.84 1.83 0 4.25.71 4.36 2.84.56-.06.98-.53.98-1.09v-8.5c0-.61-.49-1.1-1.09-1.1h-8.5Zm5.05-4.52c-.58-.16-1.19.19-1.34.78l-.52 1.93h5.31a2.9 2.9 0 0 1 2.9 2.91v6.88c.18-.11.32-.29.38-.51l2.26-8.44c.16-.59-.19-1.19-.78-1.35L8.3 2.63Z"/>`,
+ collapse:`<path ${S} d="M10 3.5 3 10l7 6.5M17 3.5 10 10l7 6.5"/>`,
+ expand:`<path ${S} d="M3 3.5 10 10l-7 6.5M10 3.5 17 10l-7 6.5"/>`
+};
+const CHR='<svg class="ch" viewBox="0 0 16 16"><path fill="currentColor" d="M11.48 8 4.34 14.25a1 1 0 0 0 1.32 1.5l8-7a1 1 0 0 0 0-1.5l-8-7a1 1 0 1 0-1.32 1.5L11.48 8Z"/></svg>';
+const CHB='<svg class="ch" viewBox="0 0 16 16"><path fill="currentColor" d="M8 10.48 1.75 3.34a1 1 0 0 0-1.5 1.31l7 8a1 1 0 0 0 1.5 0l7-8a1 1 0 0 0-1.5-1.31L8 10.48Z"/></svg>';
+const st=(...a)=>a.map(x=>Array.isArray(x)?{t:x[0],n:x[1]}:{t:x});
+// s: screenshot in s/ folder. No s → white page (screenshot to be added later).
+// Structure = Vitaly's example, Figma node 18:5692; production names kept.
+const MENU=[
+ {id:'goods',t:'Товары',ic:'goods',g:[
+  {t:'Модератор КД',s:'kd',k:st(['Все','1 119'],['На проверке','0'],['Новые цены','0'],['Готово к продаже','69'],['Продаётся','81'],['Требует исправлений','0'],['Отклонено','0'],['На публикации','0'],['Ошибка публикации','3'],['Ошибка с ценами','3'],['Ошибка с залоговыми ценами','3'],['Заблокировано','0'],['Черновик','409'],['Готово к проверке','1'],['Архив','589'])},
+  {t:'Модератор сертификатов',s:'cert-mod',k:st('Все','На проверке','Одобрено','Отклонено','На публикации','Ошибка публикации')},
+  {t:'Модератор контента',s:'content',k:st(['Все','1 395 842'],['На проверке','80'],['Готово к продаже','277 551'],['Продаётся','288 195'],['Требует исправлений','15 309'],['Отклонено','13'])},
+  {div:1},
+  {t:'Импорт',id:'import',s:'import'},
+  {t:'Загрузить фото',s:'photo'},
+  {t:'Журнал загрузки',k:[{t:'Товары',s:'log-goods'},{t:'Фото'}]},
+  {div:1},
+  {t:'Квоты',s:'quotas',k:st(['Активные','0'],'Законченные')},
+  {t:'Настройка регулярных квот',s:'quota-reg',k:st(['Все','8'],['Активные','0'],['Неактивные','1'],['Неназначенные','7'])},
+  {div:1},
+  {t:'Сертификаты',s:'certs',k:st('Все','Действуют','Истекают','Истекли')},
+  {t:'Обжалования цен',s:'prices',k:st(['Все','197 271'],['Не обработано','0'],['Обработано','197 271'],['Выравнивание цен','36 102'],['Ошибка интеграции','0'])},
+  {t:'Блокировка товаров',s:'block'},
+  {t:'Заявки на бренды и свойства',s:'brands',k:st(['Все','13 073'],['На проверке','1'],['Требует исправлений','1'],['На публикации','0'],['Ошибка публикации','0'],['Одобрено','11 188'],['Отклонено','1 883'])},
+  {t:'Заявки на объединение'}]},
+ {id:'fbo',t:'FBO',ic:'shipping',g:[
+  {t:'Поставки',s:'fbo',k:st('На согласовании','Подготовка к отгрузке','На проверке','Требуется пропуск','Запланирована поставка','Требует исправлений','Ошибка SAP','Отменено','Черновики','Принято','Доставлено: ожидается УПД','Ошибка УПД','Подписан УПД','Запрос на отмену','Удалено')},
+  {t:'Список неопознанных товаров',s:'unknown-goods',k:st(['Все','434'],['РЦ «Бекасово»','372'],['РЦ Урал','46'],['РЦ Южного Федерального Округа','16'])},{t:'Возвраты неопознанного товара',s:'unknown-returns',k:st(['Все','4 619'],['РЦ «Бекасово»','4 309'],['РЦ Урал','174'],['РЦ Южного Федерального Округа','136'])}]},
+ {id:'fbs',t:'FBS',ic:'fbs',g:[{t:'Заказы',s:'fbs-orders',k:st(['Ожидают сборки','2 760'],['Ожидают отгрузки','1 531'],['Приняты ДМ','61 667'],['Доставлены покупателю','200 469'],['Отменены','97 321'],['Все','365 573'])},{t:'Поставки',s:'fbs-supplies',k:st('Все','Подготовка к отгрузке','На проверке','Отменено','Требует исправлений','Ошибка SAP','Требуется пропуск','Запланирована у поставщика','Отгружено и принято','На проверке от лог. агента','Принято лог. агентом','Ошибка SAP','Запланирована лог. агентом','Доставлено: ожидается УПД','Ошибка УПД','Подписан УПД','Принято Детским миром','Доставлено: сформирован АПП','Запрос на отмену')},{t:'Склады',s:'fbs-wh'}]},
+ {id:'promo',t:'Акции',ic:'percent',g:[{t:'Календарь акций',s:'promo'},{t:'Прошедшие акции',s:'promo-past'},{t:'Ошибки в акциях',s:'promo-err'}]},
+ {id:'ads',t:'Рекламные услуги',ic:'rocket',g:[{t:'Заявки',s:'ads-req',k:st(['Все','646'],['Новые','1'],['В работе','4'],['Обработаны','467'],['Отклонены','174'])},{t:'Трафареты',s:'stencils'}]},
+ {id:'wh',t:'Управление складом',ic:'warehouse',g:[
+  {t:'Расписание поставок',s:'wh-schedule'},
+  {t:'Поставки',k:[{t:'Загруженность склада',s:'wh-load'},{t:'Календарь работы склада',s:'wh-cal'},{t:'Квоты для поставщиков',s:'wh-quotas'}]},
+  {t:'Возвраты',k:[{t:'Загруженность склада',s:'wh-ret-load'},{t:'Календарь работы склада',s:'wh-ret-cal'}]}]},
+ {id:'sellers',t:'Поставщики и договоры',ic:'users',g:[
+  {t:'Пользователи и роли',s:'users',k:st('Все','Поставщики','Подтверждённые','Не подтверждённые','Сертификаты','КД','КД Баланс ДМ','КД Баланс МП','Контент','Контент аутсорс','Кладовщик','Развитие','Склад','Супермодератор','ЦПК','Акции')},
+  {t:'Поставщики',s:'sellers',k:st('Все','Запрещена работа по FBS')},
+  {t:'Заявки на договор',s:'contracts',k:st('Все','На проверке','Передано в SAP','Отправлен договор','Договор подписан','Требует исправлений','Ошибка SAP','Отклонено','Черновик')},
+  {t:'Реестр договоров присоединения',s:'registry'},
+  {t:'Комиссии и тарифы',k:[{t:'Тарифы и комиссии',s:'tariffs'},{t:'Калькулятор'}]},
+  {t:'Контакты поставщиков',s:'contacts'},{t:'Заявки на названия магазинов',s:'shopnames',k:st(['Все','939'],['На проверке','1'],['Отклонено','77'],['Одобрено','861'])}]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rail=document.getElementById('rail'),sub=document.getElementById('sub'),view=document.getElementById('view'),shell=document.getElementById('shell');
+MENU.forEach(s=>s.g.forEach((g,i)=>{if(!g.cap&&!g.div){g.key=g.id||s.id+'-'+i;(g.k||[]).forEach((k,j)=>{k.key=g.key+'-'+j;if(!('s' in k))k.s=g.s})}}));
+let cur={path:['import'],shot:'import'},open={},shownSec='goods';
+const rb=(cls,attrs,icon,label)=>`<button class="rb${cls}" ${attrs}><span class="box"><svg viewBox="0 0 20 20">${IC[icon]}</svg>${esc(label)}</span></button>`;
+function drawRail(){
+  const col=shell.classList.contains('collapsed');
+  rail.innerHTML=MENU.map(s=>rb(s.id===shownSec?' on':'',`data-s="${s.id}" aria-current="${s.id===shownSec}"`,s.ic,s.t)).join('')+
+   '<div class="sp"></div>'+rb('','id="hide"',col?'expand':'collapse',col?'Показать меню':'Скрыть меню');
+}
+function drawSub(){
+  const s=MENU.find(x=>x.id===shownSec);
+  sub.innerHTML=`<h2>${esc(s.t)}</h2>`+s.g.map(g=>{
+    if(g.div)return '<div class="dv"></div>';
+    if(g.cap)return `<div class="cap">${esc(g.cap)}</div>`;
+    if(!g.k)return `<button class="it${cur.path.includes(g.key)?' on':''}" data-k="${g.key}"><span class="in">${esc(g.t)}${g.chev?CHR:''}</span></button>`;
+    const ex=!!open[g.key];
+    return `<button class="it" data-g="${g.key}" aria-expanded="${ex}"><span class="in">${esc(g.t)}${ex?CHB:CHR}</span></button><div class="kids"${ex?'':' hidden'}>`+
+      g.k.map(k=>`<button class="si${cur.path.includes(k.key)?' on':''}" data-k="${k.key}"><span class="in"><span>${esc(k.t)}</span>${k.n!=null?`<span class="n">${esc(k.n)}</span>`:''}</span></button>`).join('')+'</div>';
+  }).join('');
+}
+function drawView(){
+  view.innerHTML=cur.shot?`<img src="s/${cur.shot}.png" alt="">`:'';
+  view.scrollTo(0,0);
+}
+function find(key){
+  for(const s of MENU)for(const g of s.g){if(g.key===key)return {s,g};for(const k of g.k||[])if(k.key===key)return {s,g,k};}
+}
+function select(key){
+  const f=find(key);if(!f)return;
+  cur={path:f.k?[f.g.key,f.k.key]:[f.g.key],shot:(f.k||f.g).s};
+  if(f.k)open={[f.g.key]:true};
+  shownSec=f.s.id;drawRail();drawSub();drawView();
+}
+rail.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='hide'){shell.classList.toggle('collapsed');drawRail();return;}
+  shownSec=b.dataset.s;shell.classList.remove('collapsed');
+  const g=MENU.find(x=>x.id===shownSec).g.find(g=>!g.cap&&!g.div);
+  select(g.k?g.k[0].key:g.key);
+});
+sub.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  // group: opens and selects its first child; a second click on an open group folds it
+  if(b.dataset.g){if(open[b.dataset.g]){open={};drawSub();return;}const f=find(b.dataset.g);select(f.g.k[0].key);return;}
+  if(b.dataset.k)select(b.dataset.k);
+});
+select(MENU[0].g[0].k[0].key);
+}
+</script>
+</body>
+</html>
