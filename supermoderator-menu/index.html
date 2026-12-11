@@ -27,6 +27,17 @@ svg{display:block;flex:none}
 .top{height:48px;background:var(--panel);display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px}
 .top .logo{width:332.57px;height:32px;display:block}
 .top .grow{flex:1}
+.rolebox{position:relative;margin-left:0}
+.rsel{display:flex;align-items:stretch;height:24px;border:1px solid #000;background:#fff;font:12px/12px Arial,sans-serif;color:#000;padding:0}
+.rsel span{width:200px;padding:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.rsel i{width:24px;background:#000;display:grid;place-items:center}
+.rsel i svg{width:8px;height:6px;transform:rotate(180deg)}
+.rsel[aria-expanded=true] i svg{transform:none}
+.rlist{position:absolute;z-index:20;left:0;top:23px;width:200px;margin:0;padding:0;list-style:none;background:#fff;border:1px solid #000}
+.rlist li{padding:6px;font:12px/12px Arial,sans-serif;color:#000;cursor:pointer;border-bottom:1px solid #172029}
+.rlist li:last-child{border-bottom:0}
+.rlist li:hover,.rlist li[aria-selected=true]:hover{background:#000;color:#fff}
+.upd{margin-left:-8px;font:10px/10px Arial,sans-serif;color:#000;white-space:nowrap}
 .priv{display:flex;align-items:center;gap:8px;padding:8px;border-radius:4px;font-size:14px;line-height:16px;color:var(--mute)}
 .priv:hover{background:var(--h8)}
 .priv svg{width:12px;height:12px}
@@ -78,6 +89,11 @@ svg{display:block;flex:none}
 <body>
 <header class="top">
   <img class="logo" src="logo.svg" alt="Детский мир маркетплейс">
+  <div class="rolebox">
+    <button class="rsel" id="roleSel" type="button" aria-haspopup="listbox" aria-expanded="false"><span id="roleVal">Супермодератор</span><i><svg viewBox="0 0 10 6"><path d="M0 6 5 0l5 6z" fill="#fff"/></svg></i></button>
+    <ul class="rlist" id="roleList" role="listbox" hidden></ul>
+  </div>
+  <span class="upd">Обновлён 23 октября, 15:44</span>
   <div class="grow"></div>
   <button class="priv" type="button">Конфиденциальность<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 10.48 1.75 3.34a1 1 0 0 0-1.5 1.31l7 8a1 1 0 0 0 1.5 0l7-8a1 1 0 0 0-1.5-1.31L8 10.48Z"/></svg></button>
   <div class="ctrl">
@@ -112,7 +128,7 @@ const CHB='<svg class="ch" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1
 const st=(...a)=>a.map(x=>Array.isArray(x)?{t:x[0],n:x[1]}:{t:x});
 // s: screenshot in s/ folder. No s → white page (screenshot to be added later).
 // Structure = Vitaly's example, Figma node 18:5692; production names kept.
-const MENU=[
+const SUPER=[
  {id:'goods',t:'Товары',ic:'goods',g:[
   {t:'Модератор КД',s:'kd',k:st(['Все','1 119'],['На проверке','0'],['Новые цены','0'],['Готово к продаже','69'],['Продаётся','81'],['Требует исправлений','0'],['Отклонено','0'],['На публикации','0'],['Ошибка публикации','3'],['Ошибка с ценами','3'],['Ошибка с залоговыми ценами','3'],['Заблокировано','0'],['Черновик','409'],['Готово к проверке','1'],['Архив','589'])},
   {t:'Модератор сертификатов',s:'cert-mod',k:st('Все','На проверке','Одобрено','Отклонено','На публикации','Ошибка публикации')},
@@ -129,12 +145,12 @@ const MENU=[
   {t:'Обжалования цен',s:'prices',k:st(['Все','197 271'],['Не обработано','0'],['Обработано','197 271'],['Выравнивание цен','36 102'],['Ошибка интеграции','0'])},
   {t:'Блокировка товаров',s:'block'},
   {t:'Заявки на бренды и свойства',s:'brands',k:st(['Все','13 073'],['На проверке','1'],['Требует исправлений','1'],['На публикации','0'],['Ошибка публикации','0'],['Одобрено','11 188'],['Отклонено','1 883'])},
-  {t:'Заявки на объединение'}]},
+  {t:'Заявки на объединение',s:'union',k:st(['Все','0'],['На проверке','0'],['Одобрено','0'],['Одобрено частично','0'],['Отклонено','0'])}]},
  {id:'fbo',t:'FBO',ic:'shipping',g:[
   {t:'Поставки',s:'fbo',k:st('На согласовании','Подготовка к отгрузке','На проверке','Требуется пропуск','Запланирована поставка','Требует исправлений','Ошибка SAP','Отменено','Черновики','Принято','Доставлено: ожидается УПД','Ошибка УПД','Подписан УПД','Запрос на отмену','Удалено')},
   {t:'Список неопознанных товаров',s:'unknown-goods',k:st(['Все','434'],['РЦ «Бекасово»','372'],['РЦ Урал','46'],['РЦ Южного Федерального Округа','16'])},{t:'Возвраты неопознанного товара',s:'unknown-returns',k:st(['Все','4 619'],['РЦ «Бекасово»','4 309'],['РЦ Урал','174'],['РЦ Южного Федерального Округа','136'])}]},
  {id:'fbs',t:'FBS',ic:'fbs',g:[{t:'Заказы',s:'fbs-orders',k:st(['Ожидают сборки','2 760'],['Ожидают отгрузки','1 531'],['Приняты ДМ','61 667'],['Доставлены покупателю','200 469'],['Отменены','97 321'],['Все','365 573'])},{t:'Поставки',s:'fbs-supplies',k:st('Все','Подготовка к отгрузке','На проверке','Отменено','Требует исправлений','Ошибка SAP','Требуется пропуск','Запланирована у поставщика','Отгружено и принято','На проверке от лог. агента','Принято лог. агентом','Ошибка SAP','Запланирована лог. агентом','Доставлено: ожидается УПД','Ошибка УПД','Подписан УПД','Принято Детским миром','Доставлено: сформирован АПП','Запрос на отмену')},{t:'Склады',s:'fbs-wh'}]},
- {id:'promo',t:'Акции',ic:'percent',g:[{t:'Календарь акций',s:'promo'},{t:'Прошедшие акции',s:'promo-past'},{t:'Ошибки в акциях',s:'promo-err'}]},
+ {id:'promo',t:'Акции',ic:'percent',g:[{t:'Календарь акций',s:'p-cal'},{t:'Прошедшие акции',s:'promo-past'},{t:'Ошибки в акциях',s:'promo-err'}]},
  {id:'ads',t:'Рекламные услуги',ic:'rocket',g:[{t:'Заявки',s:'ads-req',k:st(['Все','646'],['Новые','1'],['В работе','4'],['Обработаны','467'],['Отклонены','174'])},{t:'Трафареты',s:'stencils'}]},
  {id:'wh',t:'Управление складом',ic:'warehouse',g:[
   {t:'Расписание поставок',s:'wh-schedule'},
@@ -150,8 +166,25 @@ const MENU=[
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rail=document.getElementById('rail'),sub=document.getElementById('sub'),view=document.getElementById('view'),shell=document.getElementById('shell');
-MENU.forEach(s=>s.g.forEach((g,i)=>{if(!g.cap&&!g.div){g.key=g.id||s.id+'-'+i;(g.k||[]).forEach((k,j)=>{k.key=g.key+'-'+j;if(!('s' in k))k.s=g.s})}}));
-let cur={path:['import'],shot:'import'},open={},shownSec='goods';
+const prep=m=>{m.forEach(s=>s.g.forEach((g,i)=>{if(!g.cap&&!g.div){g.key=g.id||s.id+'-'+i;(g.k||[]).forEach((k,j)=>{k.key=g.key+'-'+j;if(!('s' in k))k.s=g.s})}}));return m};
+prep(SUPER);
+// Roles: each menu is built from the Супермодератор menu (same names, screens) plus role-only items.
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sec=(id,items)=>{const s=SUPER.find(x=>x.id===id);return {id:s.id,t:s.t,ic:s.ic,g:items.map(it=>typeof it==='string'?clone(s.g.find(g=>g.t===it)):it)}};
+const promo=()=>sec('promo',['Календарь акций','Прошедшие акции','Ошибки в акциях']);
+const ROLES=[
+ ['Модератор КД',()=>[sec('goods',['Модератор КД'])]],
+ ['Модератор сертификатов',()=>[sec('goods',['Модератор сертификатов'])]],
+ ['Модератор контента',()=>[sec('goods',['Модератор контента',{div:1},'Импорт','Загрузить фото',{div:1},'Квоты','Настройка регулярных квот',{div:1},'Сертификаты','Заявки на бренды и свойства']),sec('sellers',['Заявки на названия магазинов'])]],
+ ['Супермодератор',()=>SUPER],
+ ['Модератор рекламных услуг',()=>[promo(),sec('ads',['Заявки',{t:'Продвижение в каталоге'},'Трафареты']),sec('sellers',['Контакты поставщиков'])]],
+ ['Модератор контента на аутсорсе',()=>[{id:'goods',t:'Товары',ic:'goods',g:[{t:'Список товаров',s:'out-goods',k:st(['Все','87 657'],['Продаётся','643'])}]}]],
+ ['Модератор акций',()=>[promo(),{id:'ads',t:'Рекламные услуги',ic:'rocket',g:[{t:'Заявки',s:'p-ads',k:st(['Все','41'],['Новые','15'],['В работе','23'],['Обработаны','1'],['Отклонены','2'])}]},sec('sellers',['Контакты поставщиков'])]],
+ ['Модератор объединения',()=>[sec('goods',['Заявки на объединение'])]],
+ ['Диспетчер',()=>[{id:'wh',t:'Управление складом',ic:'warehouse',g:[{t:'Расписание склада',s:'d-schedule'},{t:'Этикетки ЕО FBS',s:'d-labels'},{t:'Загруженность склада',s:'d-load'}]}]]
+];
+let MENU=SUPER,role='Супермодератор';
+let cur={path:[],shot:null},open={},shownSec=null;
 const rb=(cls,attrs,icon,label)=>`<button class="rb${cls}" ${attrs}><span class="box"><svg viewBox="0 0 20 20">${IC[icon]}</svg>${esc(label)}</span></button>`;
 function drawRail(){
   const col=shell.classList.contains('collapsed');
@@ -186,8 +219,7 @@ rail.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='hide'){shell.classList.toggle('collapsed');drawRail();return;}
   shownSec=b.dataset.s;shell.classList.remove('collapsed');
-  const g=MENU.find(x=>x.id===shownSec).g.find(g=>!g.cap&&!g.div);
-  select(g.k?g.k[0].key:g.key);
+  select(first(MENU.find(x=>x.id===shownSec)));
 });
 sub.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -195,7 +227,20 @@ sub.addEventListener('click',e=>{
   if(b.dataset.g){if(open[b.dataset.g]){open={};drawSub();return;}const f=find(b.dataset.g);select(f.g.k[0].key);return;}
   if(b.dataset.k)select(b.dataset.k);
 });
-select(MENU[0].g[0].k[0].key);
+function first(s){const g=s.g.find(g=>!g.cap&&!g.div);return g.k?g.k[0].key:g.key}
+function setRole(name){
+  role=name;MENU=prep(ROLES.find(r=>r[0]===name)[1]());open={};
+  document.getElementById('roleVal').textContent=name;
+  if(MENU.length){select(first(MENU[0]));return;}
+  shownSec=null;cur={path:[],shot:null};drawRail();sub.innerHTML='';drawView();
+}
+// role select (prototype control, Figma 36:7890)
+const rs=document.getElementById('roleSel'),rl=document.getElementById('roleList');
+function drawRoles(){rl.innerHTML=ROLES.map(r=>`<li role="option" aria-selected="${r[0]===role}">${esc(r[0])}</li>`).join('')}
+rs.addEventListener('click',e=>{e.stopPropagation();const o=rl.hidden;drawRoles();rl.hidden=!o;rs.setAttribute('aria-expanded',o)});
+rl.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;rl.hidden=true;rs.setAttribute('aria-expanded',false);setRole(li.textContent)});
+document.addEventListener('click',()=>{rl.hidden=true;rs.setAttribute('aria-expanded',false)});
+setRole('Супермодератор');
 }
 </script>
 </body>
